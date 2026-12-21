@@ -73,7 +73,18 @@ workflow. Only the two grc.store hubs are accepted.
 
 ### Moving from `v1`
 
-Change `@v1` to `@v2`; nothing else in the call changes. `v2` publishes
+A caller moves in up to three edits:
+
+1. Change `publish.yml@v1` to `publish.yml@v2`. Keep the tag: the hub
+   checks it, so a SHA pin is rejected.
+2. Remove the `upload-sarif` input. `v2` no longer has it, and GitHub fails
+   a call that passes an input the called workflow does not declare, at
+   startup and before anything runs. Remove `security-events: write` from
+   the calling job too; only `v1`'s report job needed it.
+3. To keep code scanning alerts, add the `code-scanning` job shown in
+   [Sending the results to code scanning](#sending-the-results-to-code-scanning).
+
+`v2` publishes
 through the hub's staging repository: each bundle is pushed to
 `staging/<namespace>/<name>`, and the hub copies it into the served
 repository `<namespace>/<name>` once its checks pass. `v1` pushes to the
